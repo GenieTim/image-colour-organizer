@@ -87,7 +87,7 @@
       {#each palette as colour}
         <li
           style="background-color: rgb({colour[0]}, {colour[1]}, {colour[2]})"
-          alt={colour} />
+          title={colour.join(', ')}></li>
       {/each}
       </ul>
     </div>
