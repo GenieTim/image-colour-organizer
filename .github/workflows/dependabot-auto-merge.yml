@@ -32,14 +32,14 @@ jobs:
             exit 0
           fi
 
-          PR_BODY=$(gh pr view "$PR_NUMBER" --repo "$REPO" --json body --jq '.body')
+          COMMIT_MESSAGES=$(gh pr view "$PR_NUMBER" --repo "$REPO" --json commits --jq '.commits[].messageBody')
 
-          if echo "$PR_BODY" | grep -q 'update-type: version-update:semver-major'; then
+          if echo "$COMMIT_MESSAGES" | grep -q 'update-type: version-update:semver-major'; then
             echo "PR #$PR_NUMBER contains a major version bump; skipping auto-merge."
             exit 0
           fi
 
-          if ! echo "$PR_BODY" | grep -qE 'update-type: version-update:semver-(patch|minor)'; then
+          if ! echo "$COMMIT_MESSAGES" | grep -qE 'update-type: version-update:semver-(patch|minor)'; then
             echo "PR #$PR_NUMBER does not declare a patch/minor semver update; skipping auto-merge."
             exit 0
           fi
