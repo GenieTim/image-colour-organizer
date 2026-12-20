@@ -1,95 +1,53 @@
 <script>
-  import { onMount } from 'svelte'
+	import { rgbToHex } from './utils/colourUtil.js';
 
-  // import { fromString } from 'uuidv4'
-
-  export let filePath = ''
-  export let imageSizes = {}
-  export let palette = []
-  export let hearted = false
-  export let storageName = ''
-
-  function hashCode(txt) {
-    if (!txt) {
-      return null
-    }
-    return txt.replace(/\W/g, '_') // fromString(txt) //crypto.createHash('md5').update(txt).digest('hex');
-  }
-
-  onMount(() => {
-    storageName = 'a' + hashCode(filePath)
-    hearted = localStorage.getItem(storageName) !== null
-  })
-
-  function toggleLike() {
-    hearted = !hearted
-    if (hearted) {
-      localStorage.setItem(storageName, true)
-    } else {
-      localStorage.removeItem(storageName)
-    }
-  }
+	let { entry, onToggleHeart, onOpen, onPickColor } = $props();
 </script>
 
-<style>
-  img {
-    z-index: 1;
-    height: auto;
-  }
+<article class="image-card">
+	<div class="card-media">
+		<button
+			type="button"
+			class="card-img-btn"
+			onclick={() => onOpen?.(entry)}
+			aria-label={`Open preview for ${entry.relativePath}`}
+		>
+			<img
+				src={entry.thumbnailUrl}
+				alt={entry.relativePath}
+				loading="lazy"
+			/>
+		</button>
+		<button
+			type="button"
+			class={['heart-btn', { hearted: entry.hearted }]}
+			onclick={() => onToggleHeart?.(entry)}
+			aria-label={entry.hearted
+				? `Remove ${entry.name} from favorites`
+				: `Add ${entry.name} to favorites`}
+			aria-pressed={entry.hearted}
+			title={entry.hearted ? 'Remove from favorites' : 'Add to favorites'}
+		>
+			{#if entry.hearted}❤️{:else}♡{/if}
+		</button>
+	</div>
 
-  div.parent {
-    position: relative;
-    max-width: 20vw;
-  }
+	<div class="card-body">
+		<p class="card-filename" title={entry.relativePath}>{entry.name}</p>
 
-  div.heart {
-    position: absolute;
-    top: 0.5em;
-    right: 0.5em;
-    z-index: 2;
-  }
-
-  ul {
-    margin: 0;
-    padding: 0;
-    list-style: none;
-    z-index: 2;
-    width: 100%;
-    text-align: center;
-  }
-
-  li {
-    height: 1em;
-    width: 1em;
-    margin: 0;
-    padding: 0.25em;
-    display: inline-block;
-  }
-</style>
-
-<div class="parent card">
-  <a href="file://{filePath}" title="Datei öffnen">
-    <img
-      src="/resized-images/{imageSizes[600]}"
-      class="card-img-top"
-      placeholder="https://via.placeholder.com/250?text=placeholder"
-      alt="Image from {filePath}"
-      loading="lazy" />
-  </a>
-  <div class="heart">
-    <button on:click={toggleLike}>
-      {#if hearted}❤️{:else}♡{/if}
-    </button>
-  </div>
-  <div class="card-body">
-    <div class="card-text">
-      <ul>
-      {#each palette as colour}
-        <li
-          style="background-color: rgb({colour[0]}, {colour[1]}, {colour[2]})"
-          title={colour.join(', ')}></li>
-      {/each}
-      </ul>
-    </div>
-  </div>
-</div>
+		{#if entry.palette && entry.palette.length > 0}
+			<div class="swatch-row" role="group" aria-label="Dominant colours">
+				{#each entry.palette as colour, index (index)}
+					<button
+						type="button"
+						class="swatch-btn"
+						style={`background-color: ${rgbToHex(colour)}`}
+						title={rgbToHex(colour)}
+						aria-label={`Filter by colour ${rgbToHex(colour)}`}
+						onclick={() => onPickColor?.(colour)}
+					></button>
+				{/each}
+			</div>
+		{/if}
+	</div>
+</article>

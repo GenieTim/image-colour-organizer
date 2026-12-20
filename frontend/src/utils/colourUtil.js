@@ -102,8 +102,67 @@ function deltaE(labA, labB) {
   return i < 0 ? 0 : Math.sqrt(i);
 }
 
-module.exports = {
-  deltaE: deltaE,
-  rgb2lab: rgb2lab,
-  lab2rgb: lab2rgb
+/**
+ * Convert a hex colour string (#RGB or #RRGGBB, with or without leading #) to [r, g, b].
+ * @param {string} hex
+ * @returns {[number, number, number]}
+ */
+function hexToRgb(hex) {
+  if (typeof hex !== 'string') {
+    throw new TypeError(`Invalid hex colour: ${hex}`);
+  }
+  let cleaned = hex.trim().replace(/^#/, '');
+  if (/^[0-9a-f]{3}$/i.test(cleaned)) {
+    cleaned =
+      cleaned[0] + cleaned[0] +
+      cleaned[1] + cleaned[1] +
+      cleaned[2] + cleaned[2];
+  } else if (!/^[0-9a-f]{6}$/i.test(cleaned)) {
+    throw new Error(`Invalid hex colour: ${hex}`);
+  }
+  const value = parseInt(cleaned, 16);
+  return [(value >> 16) & 255, (value >> 8) & 255, value & 255];
 }
+
+/**
+ * Convert an [r, g, b] array to a lowercase #rrggbb hex string, clamping to 0..255.
+ * @param {number[]} rgb
+ * @returns {string}
+ */
+function rgbToHex(rgb) {
+  const toHex = (channel) => {
+    const clamped = Math.max(0, Math.min(255, Math.round(Number(channel) || 0)));
+    return clamped.toString(16).padStart(2, '0');
+  };
+  return `#${toHex(rgb[0])}${toHex(rgb[1])}${toHex(rgb[2])}`;
+}
+
+/**
+ * Return the minimum CIE94 deltaE between targetLab and any RGB colour in palette.
+ * Returns Infinity if palette is empty or invalid.
+ * @param {number[]} targetLab
+ * @param {number[][]} palette
+ * @returns {number}
+ */
+function minPaletteDeltaE(targetLab, palette) {
+  if (
+    !Array.isArray(targetLab) ||
+    targetLab.length < 3 ||
+    !Array.isArray(palette) ||
+    palette.length === 0
+  ) {
+    return Infinity;
+  }
+  let min = Infinity;
+  for (let i = 0; i < palette.length; i++) {
+    const colour = palette[i];
+    if (!Array.isArray(colour) || colour.length < 3) continue;
+    const distance = deltaE(targetLab, rgb2lab(colour));
+    if (distance < min) {
+      min = distance;
+    }
+  }
+  return min;
+}
+
+export { deltaE, rgb2lab, lab2rgb, hexToRgb, rgbToHex, minPaletteDeltaE };
