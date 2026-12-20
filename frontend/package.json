@@ -11,17 +11,16 @@
     "@rollup/plugin-commonjs": "^29.1.2",
     "@rollup/plugin-json": "^6.2.0",
     "@rollup/plugin-node-resolve": "^16.1.0",
+    "@rollup/plugin-terser": "^1.1.0",
     "rollup": "^5.1.0",
     "rollup-plugin-livereload": "^2.0.5",
     "rollup-plugin-svelte": "^7.2.3",
-    "@rollup/plugin-terser": "^1.1.0",
     "svelte": "^5.62.0"
   },
   "dependencies": {
     "empfindung": "^1.0.1",
     "sirv-cli": "^3.0.1",
     "svelte-color-picker": "^1.0.7",
-    "svelte-lazy-image": "0.5.1",
-    "uuidv4": "^6.2.13"
+    "svelte-lazy-image": "0.5.1"
   }
 }
