@@ -15,7 +15,7 @@
     "rollup": "^5.1.0",
     "rollup-plugin-livereload": "^2.0.5",
     "rollup-plugin-svelte": "^7.2.3",
-    "svelte": "^5.62.0"
+    "svelte": "^5.63.0"
   },
   "dependencies": {
     "empfindung": "^1.0.1",
