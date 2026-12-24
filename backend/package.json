@@ -10,7 +10,7 @@
   "dependencies": {
     "@oclif/command": "^1.8.36",
     "@oclif/config": "^1.18.17",
-    "@oclif/plugin-help": "^7.0.14",
+    "@oclif/plugin-help": "^7.0.15",
     "colorthief": "^3.5.0",
     "is-image": "^4.0.0",
     "jimp": "^2.3.1"
